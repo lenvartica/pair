@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Generate a WhatsApp pairing code for DECAN XMD."
+    />
+    <meta name="theme-color" content="#050a16" />
+    <title>𝕯𝖊𝖈𝖆𝖓 𝖃𝖒𝖉 | Pair your WhatsApp</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="pairing-card">
+      <header class="brand">
+        <img
+          class="brand-logo"
+          src="/assets/bot.png"
+          alt="𝕯𝖊𝖈𝖆𝖓 𝖃𝖒𝖉 logo"
+        />
+        <div>
+          <p class="eyebrow">DECAN KONNECT</p>
+          <p class="brand-name">𝕯𝖊𝖈𝖆𝖓 <span>𝖃𝖒𝖉</span></p>
+        </div>
+      </header>
+
+      <div class="divider"></div>
+
+      <section aria-labelledby="page-title">
+        <p class="eyebrow section-label">WHATSAPP CONNECTION</p>
+        <h1 id="page-title">Get your pairing code</h1>
+        <p class="intro">
+          Enter your WhatsApp number with its country code. We'll generate a
+          one-time code for you to enter in WhatsApp.
+        </p>
+
+        <form id="pairingForm">
+          <label for="phone">WhatsApp phone number</label>
+          <div class="phone-field">
+            <span aria-hidden="true">+</span>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="254712345678"
+              minlength="8"
+              maxlength="20"
+              required
+            />
+          </div>
+          <button id="submitButton" type="submit">Generate pairing code</button>
+        </form>
+
+        <section id="codePanel" class="code-panel" aria-live="polite" hidden>
+          <p class="eyebrow">YOUR PAIRING CODE</p>
+          <output id="pairingCode" class="pairing-code"></output>
+          <button id="copyButton" class="copy-button" type="button" hidden>
+            Copy code
+          </button>
+        </section>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <aside class="instructions">
+        <p class="eyebrow">HOW TO CONNECT</p>
+        <ol>
+          <li>Open WhatsApp and go to <strong>Linked devices</strong>.</li>
+          <li>Tap <strong>Link a device</strong>, then choose phone number.</li>
+          <li>Enter the pairing code shown here.</li>
+        </ol>
+      </aside>
+
+      <p class="security-note">
+        Only request a code for your own WhatsApp account. Your SESSION_ID will
+        be sent to your WhatsApp chat; keep it private.
+      </p>
+
+    </main>
+
+    <footer class="footer">
+      © 2026-2027 𝕯𝖊𝖈𝖆𝖓 𝖃𝖒𝖉. All rights reserved.
+    </footer>
+
+    <script>
+      const form = document.getElementById("pairingForm");
+      const phoneInput = document.getElementById("phone");
+      const submitButton = document.getElementById("submitButton");
+      const codePanel = document.getElementById("codePanel");
+      const pairingCode = document.getElementById("pairingCode");
+      const copyButton = document.getElementById("copyButton");
+      const status = document.getElementById("status");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        codePanel.hidden = true;
+        copyButton.hidden = true;
+        status.textContent = "Requesting your pairing code...";
+
+        try {
+          const response = await fetch("/pair", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ phone: phoneInput.value }),
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || "Could not generate a pairing code.");
+          }
+
+          pairingCode.textContent = result.code;
+          codePanel.hidden = false;
+          copyButton.hidden = false;
+          status.textContent =
+            "Enter this code in WhatsApp now. Check your WhatsApp chat for your SESSION_ID.";
+        } catch (error) {
+          status.textContent =
+            error.message || "Could not generate a pairing code. Please try again.";
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      copyButton.addEventListener("click", async () => {
+        const code = pairingCode.textContent;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code);
+          } else {
+            const temporaryInput = document.createElement("textarea");
+            temporaryInput.value = code;
+            temporaryInput.style.position = "fixed";
+            temporaryInput.style.opacity = "0";
+            document.body.appendChild(temporaryInput);
+            temporaryInput.select();
+            const copied = document.execCommand("copy");
+            temporaryInput.remove();
+            if (!copied) throw new Error("Copy was not available.");
+          }
+          status.textContent = "Pairing code copied.";
+        } catch {
+          status.textContent = "Copy failed. Select the code and copy it manually.";
+        }
+      });
+    </script>
+  </body>
+</html>

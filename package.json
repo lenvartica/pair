@@ -1,0 +1,18 @@
+{
+  "name": "decan-xmd-pairing-site",
+  "version": "1.2.0",
+  "private": true,
+  "description": "DECAN XMD WhatsApp pairing-code website",
+  "main": "pair-server.js",
+  "scripts": {
+    "start": "node pair-server.js",
+    "dev": "node --watch pair-server.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "pino": "^9.6.0"
+  }
+}
